@@ -59,87 +59,37 @@ curl -H "Authorization: Bearer pvk_your_key_here" \
 
 ## Available tools
 
-Every tool carries a display title and `readOnlyHint` / `destructiveHint` annotations; a client can tell reads from writes and from deletes.
+Fourteen tools, one per kind of thing (your context, plans, workouts, the session in progress, analysis, exercises, memory, periodization). Each takes a `view` (reads) or an `action` (writes) and only that choice's fields. Every tool carries a display title and `readOnlyHint` / `destructiveHint` annotations: eight read, five write, and `delete` is the only destructive one.
+
+**Changed in 2.0.0:** the 41 single-purpose tools of 1.x were consolidated into these 14 (`get_workout` is now `read_workouts` with `view: detail`, `create_template` is `save_plan` with `action: create_template`, and so on), and `explain_rule` became the resource `povver://rules/{rule_id}`. The old names are not kept as aliases: a saved prompt that names one needs the new name. Clients pick up the new list when they reconnect.
 
 <!-- tools:begin -->
 
 <!-- GENERATED from src/docs.ts by `npm run readme:tools` — do not edit by hand. -->
 
-### Read
+### Read (safe to call freely)
 
 | Tool | Description |
 |------|-------------|
-| `check_connection` | Verify the connection and return basic account info (name, subscription, whether you have an active routine and logged workouts). |
-| `get_user_profile` | The user's coaching profile: goal, experience level, target training days/week (the active routine's frequency, plus the onboarding answer), equipment preference, height (cm) and weight (kg) with the units the user displays, timezone, member-since — to tailor advice to their background and constraints. |
-| `get_training_snapshot` | Compact overview of your training setup: profile, active routine, next workout, last 10 sessions, and strength records. |
-| `list_routines` | List all your routines with IDs, template IDs, frequency, and which one is active. |
-| `get_routine` | Get one routine with its template names and exercise summaries. |
-| `list_templates` | List all your workout templates (names and IDs). |
-| `get_template` | Get one template with its full exercise list, set prescriptions (reps, weight, RIR), and per-exercise coaching notes. |
-| `list_workouts` | List recent workouts as summaries with aggregate analytics (volume, sets, reps). |
-| `get_workout` | Get one workout with full set-level data (weight, reps, RIR, set type) and computed metrics. |
-| `search_exercises` | Search the exercise catalog by name or keyword; returns name, ID, muscle groups, equipment and ubiquity (core \| common \| rare — how likely a typical gym is to have it). |
-| `get_strength_climb` | Your Strength Climb — the headline strength-progress signal at the top of the Intelligence tab: median % gain across qualifying lifts, per-state counts (climbing/holding/stalling/deloading/building), the leading lift, the climb line, and per-lift constituents. The PRIMARY strength signal — prefer it over the deprecated training score. |
-| `get_training_insights` | AI-generated insights and your latest weekly review: observations, guardrail alerts, fatigue, balance, trends, the strength_climb, training_context (volume completion, adherence, fatigue), and per-muscle muscle_volume (hard sets + zone). Also carries the deprecated training score (0-10) for now — prefer strength_climb + training_context. |
-| `get_muscle_state` | A muscle group's synthesized assessment: weekly sets (primary + ½ synergist) with volume zone + MEV/MAV/MRV landmarks, effective volume, fatigue (ACWR), plateau status, e1RM trends, periodization phase, per-muscle strength_climb, and reasoning. |
-| `get_muscle_group_progress` | Raw weekly progress series for a muscle group (volume, set counts, e1RM) for charting and analysis. |
-| `get_exercise_progress` | Up to 8 weeks of progress for a specific lift: weekly e1RM trend, personal records, plateau detection, last session, the authoritative strength_state (progressing/holding/stalling) matching the iOS lift detail page, strength_climb (indexed_pct + now-vs-baseline e1RM), all-time bests, and each progression-line member with its own bests. hard_sets is fractional hard-set credit. |
-| `list_trained_exercises` | Enumerate the exercises you have actually trained: exercise IDs, training frequency, recency, e1RM trend coverage (can_trend + why not), and a data_quality summary — use it to pick a valid exercise_id before get_exercise_progress and to see which lifts have enough data to trend. |
-| `query_sets` | Query raw set-level data with flexible filters (exercise, muscle group, muscle, IDs) for custom analysis or export. |
-| `explain_rule` | The evidence behind one of Povver's training rules (how sets are counted, when weight or reps go up, why a weight dropped, the comeback after a break): the rule, why, what it means for you, and the research it comes from. The same cards the in-app coach answers from; an unknown topic returns the topic index. |
-| `get_training_status` | Lightweight status: weekly adherence vs goal, next scheduled workout, last workout date, and days since training. |
-| `get_periodization_plan` | Get your current periodization plan: auto-generated or authored (Claude-authored override). Returns the plan structure, phases, day templates, and status. |
+| `get_context` | Start here. Who you are and where your training stands: a snapshot (profile, active routine, next workout, last 10 sessions, strength records), your coaching profile (goal, experience, days per week, equipment, units), or a connection check. |
+| `read_plans` | Your routines and workout templates: the full prescription (sets, reps, weight, RIR, coaching notes, supersets), plus Povver's evidence-based starter programmes. |
+| `read_workouts` | Your finished workouts: recent summaries with volume, or one session with set-level data and your own notes. |
+| `analyze_training` | Povver's analysis, by question: the Strength Climb (are you getting stronger?), weekly insights, muscle-group volume and fatigue, one lift's progress and bests, raw set queries, the lifts you train, adherence, and pending recommendations. |
+| `exercises` | Search the exercise catalog in plain language, or read one exercise's muscles, equipment and execution notes. |
+| `read_memory` | What you asked Povver to remember (injuries, preferences, goals), and which progressions an injury held back. |
+| `read_periodization` | Your periodization plan, or a preview of a plan before it is saved. |
+| `read_live_workout` | The workout in progress right now: every exercise and set, the next set, and the version to send with a change. |
 
-### Recommendations
+### Write (change your data)
 
 | Tool | Description |
 |------|-------------|
-| `get_recommendations` | Get pending training recommendations with rationale and confidence. |
-| `review_recommendation` | Accept, reject, or revert a recommendation — mutations are immediate. |
-
-### Memory
-
-| Tool | Description |
-|------|-------------|
-| `list_memories` | List your memories filtered by category (injury, preference, goal, personal) and status. |
-| `get_memory` | Get full details on a single memory, including status history and severity. |
-| `get_recent_suppressions` | List recommendations that were suppressed by injury memories, with the reasons. |
-| `update_memory_status` | Update an injury memory's lifecycle status (active, monitoring, resolved) with an audit note. |
-| `save_injury_memory` | Report a new injury or pain (body area, severity, affected exercises) so it influences training. |
-
-### Write — routines
-
-| Tool | Description |
-|------|-------------|
-| `create_routine` | Create a routine from existing template IDs (your first routine becomes active automatically). |
-| `update_routine` | Update a routine's name, frequency, or template order. |
-| `set_active_routine` | Set which routine is active (it determines your next workout). |
-| `delete_routine` | Permanently delete a routine (its templates are not deleted). |
-
-### Write — templates
-
-| Tool | Description |
-|------|-------------|
-| `create_template` | Create a workout template with exercises, set prescriptions, and a per-exercise coaching note. |
-| `update_template` | Update a template's name, description, or exercise list (including each exercise's coaching note). |
-| `delete_template` | Permanently delete a template and remove it from any routines. |
-
-### Write — workouts
-
-| Tool | Description |
-|------|-------------|
-| `create_workout` | Record up to 25 completed workouts — log a finished session, or import training history. Idempotent on a caller-supplied client_ref. |
-| `update_workout` | Correct a recorded workout. Only the fields you supply change; everything else is left as it is. |
-| `delete_workout` | Permanently delete a logged workout and its analytics data. |
-
-### Write — periodization
-
-| Tool | Description |
-|------|-------------|
-| `set_periodization_plan` | Author a periodization policy that steers your existing routine (progression rule, phases, deload). CANNOT define exercises/sets — use update_template for those. |
-| `preview_periodization_plan` | Preview a plan before committing (validates the policy, no mutations). |
-| `pause_periodization_plan` | Pause an authored plan and return to auto-periodization (lossless — your policy is retained). |
-| `resume_periodization_plan` | Re-activate a paused authored plan (no need to re-author). |
+| `save_plan` | Create or edit routines and templates, or set the active routine. Returns the saved routine or template. |
+| `log_workout` | Record finished workouts (a session you just did, or history imported from another app; safe to retry) or correct one. |
+| `live_workout` | Act on the workout in progress: log sets, swap or add an exercise, change a planned set, pair a superset, finish the session. Several actions in one call. |
+| `manage_periodization` | Author a periodization policy that steers your routine, or pause and resume it. |
+| `manage_memory` | Report an injury, update its status, or accept or reject a recommendation. |
+| `delete` | Permanently delete a workout, routine or template. |
 
 <!-- tools:end -->
 
@@ -152,6 +102,8 @@ Attachable as context from a client's "+" menu:
 - **Recent Workouts** — last 10 session summaries
 - **Training Analysis** — AI insights and weekly review
 - **Individual workouts and templates** — browsable by ID
+- **Tool guide** (`povver://guide/tools`) and **Periodization guide** (`povver://guide/periodization`) — how to import history, edit templates without erasing them, run a live session, read volume
+- **Training rules** (`povver://rules/{rule_id}`) — the evidence behind each of Povver's training rules, the same cards the in-app coach answers from
 
 ## Prompts
 
