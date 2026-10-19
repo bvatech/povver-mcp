@@ -59,9 +59,9 @@ curl -H "Authorization: Bearer pvk_your_key_here" \
 
 ## Available tools
 
-Fourteen tools, one per kind of thing (your context, plans, workouts, the session in progress, analysis, exercises, memory, periodization). Each takes a `view` (reads) or an `action` (writes) and only that choice's fields. Every tool carries a display title and `readOnlyHint` / `destructiveHint` annotations: eight read, five write, and `delete` is the only destructive one.
+One tool per kind of thing (your context, plans, workouts, the session in progress, analysis, exercises, memory, periodization). Each takes a `view` (reads) or an `action` (writes) and only that choice's fields. Every tool carries a display title and `readOnlyHint` / `destructiveHint` annotations, and `delete` is the only destructive one.
 
-**Changed in 2.0.0:** the 41 single-purpose tools of 1.x were consolidated into these 14 (`get_workout` is now `read_workouts` with `view: detail`, `create_template` is `save_plan` with `action: create_template`, and so on), and `explain_rule` became the resource `povver://rules/{rule_id}`. The old names are not kept as aliases: a saved prompt that names one needs the new name. Clients pick up the new list when they reconnect.
+**Changed in 2.0.0:** the single-purpose tools of 1.x were consolidated into these (`get_workout` is now `read_workouts` with `view: detail`, `create_template` is `save_plan` with `action: create_template`, and so on), and `explain_rule` became the resource `povver://rules/{rule_id}`. The old names are not kept as aliases: a saved prompt that names one needs the new name. Clients pick up the new list when they reconnect.
 
 <!-- tools:begin -->
 
