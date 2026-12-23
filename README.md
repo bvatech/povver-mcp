@@ -1,4 +1,6 @@
 # Povver MCP Server
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-bvatech-povver-mcp-70593478/badge.svg)](https://www.tensorblock.co/mcp/servers/github-bvatech-povver-mcp-70593478)
+
 
 Connect your AI assistant to your [Povver](https://povver.ai/?utm_source=github&utm_medium=referral&utm_campaign=mcp_readme) strength-training data — Claude, Claude Code, Cursor, or any MCP-compatible client. Read workout history, track strength progress, analyze muscle-group volume, and manage routines and templates from a conversation.
 
